@@ -1,0 +1,55 @@
+import mongoose, { Schema, Document } from 'mongoose';
+
+export enum WeekDay {
+    MONDAY = 'Monday',
+    TUESDAY = 'Tuesday',
+    WEDNESDAY = 'Wednesday',
+    THURSDAY = 'Thursday',
+    FRIDAY = 'Friday',
+}
+
+export interface IPeriod {
+    subject: mongoose.Types.ObjectId;
+    teacher: mongoose.Types.ObjectId;
+    startTime: string;
+    endTime: string;
+}
+
+export interface IDaySchedule {
+    day: string;
+    periods: IPeriod[];
+}
+
+export interface ITimetable extends Document {
+    class: mongoose.Types.ObjectId;
+    academicYear: mongoose.Types.ObjectId;
+    schedule: IDaySchedule[];
+    createdAt: Date;
+    updatedAt: Date;
+}
+
+const TimetableSchema: Schema = new Schema(
+    {
+        class: { type: Schema.Types.ObjectId, ref: 'Class', required: true },
+        academicYear: { type: Schema.Types.ObjectId, ref: 'AcademicYear', required: true },
+        schedule: [
+            {
+                day: { type: String, required: true },
+                periods: [
+                    {
+                        subject: { type: Schema.Types.ObjectId, ref: 'Subject' },
+                        teacher: { type: Schema.Types.ObjectId, ref: 'User' },
+                        startTime: String,
+                        endTime: String,
+                    },
+                ],
+            },
+        ],
+    },
+    { timestamps: true }
+);
+
+// Prevent multiple timetables for the same class/year
+TimetableSchema.index({ class: 1, academicYear: 1 }, { unique: true });
+
+export default mongoose.model<ITimetable>('Timetable', TimetableSchema);
